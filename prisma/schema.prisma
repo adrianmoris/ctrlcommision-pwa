@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String       @id @default(cuid())
+  email       String       @unique
+  password    String
+  name        String
+  phone       String?
+  role        Role         @default(COMERCIAL)
+  status      Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  movimientos Movimiento[]
+
+  @@map("users")
+}
+
+model Empresa {
+  id          String       @id @default(cuid())
+  nombre      String       @unique
+  alta        DateTime     @default(now())
+  status      Boolean      @default(true)
+  movimientos Movimiento[]
+
+  @@map("empresas")
+}
+
+model Hospital {
+  id          String       @id @default(cuid())
+  nombre      String       @unique
+  direccion   String?
+  telefono    String?
+  alta        DateTime     @default(now())
+  status      Boolean      @default(true)
+  movimientos Movimiento[]
+
+  @@map("hospitales")
+}
+
+model Cirujano {
+  id          String       @id @default(cuid())
+  nombre      String       @unique
+  telefono    String?
+  alta        DateTime     @default(now())
+  status      Boolean      @default(true)
+  movimientos Movimiento[]
+
+  @@map("cirujanos")
+}
+
+model Proveedor {
+  id          String       @id @default(cuid())
+  nombre      String       @unique
+  direccion   String?
+  telefono    String?
+  alta        DateTime     @default(now())
+  status      Boolean      @default(true)
+  movimientos Movimiento[]
+
+  @@map("proveedores")
+}
+
+model Product {
+  id          String       @id @default(cuid())
+  nombre      String       @unique
+  descripcion String?
+  alta        DateTime     @default(now())
+  status      Boolean      @default(true)
+  movimientos Movimiento[]
+
+  @@map("productos")
+}
+
+model Division {
+  id          String       @id @default(cuid())
+  nombre      String       @unique
+  alta        DateTime     @default(now())
+  status      Boolean      @default(true)
+  movimientos Movimiento[]
+
+  @@map("divisiones")
+}
+
+model AFacturar {
+  id          String       @id @default(cuid())
+  nombre      String       @unique
+  alta        DateTime     @default(now())
+  status      Boolean      @default(true)
+  movimientos Movimiento[]
+
+  @@map("afacturar")
+}
+
+model Hera {
+  id          String       @id @default(cuid())
+  nombre      String       @unique
+  descripcion String?
+  alta        DateTime     @default(now())
+  status      Boolean      @default(true)
+  movimientos Movimiento[]
+
+  @@map("hera")
+}
+
+model Movimiento {
+  id              String     @id @default(cuid())
+  date            DateTime
+  createGuid      String     @default("")
+  nhc             String?
+  sip             String?
+  refHera         Int?
+  lote            String?
+  unidades        Int        @default(1)
+  price           Decimal    @db.Decimal(10, 2)
+  percentage      Decimal    @default(10) @db.Decimal(5, 2)
+  facturado       Boolean    @default(false)
+  invoice         String?
+  commisionReal   Decimal    @db.Decimal(10, 2)
+  unitPrice       Decimal    @db.Decimal(10, 2)
+  mes             String?
+  pedido          String?
+  heraDescripcion String?
+  empresaId       String
+  comercialId     String?
+  hospitalId      String?
+  cirujanoId      String?
+  proveedorId     String?
+  productId       String?
+  divisionId      String?
+  afacturarId     String?
+  heraId          String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  afacturar       AFacturar? @relation(fields: [afacturarId], references: [id])
+  cirujano        Cirujano?  @relation(fields: [cirujanoId], references: [id])
+  comercial       User?      @relation(fields: [comercialId], references: [id])
+  division        Division?  @relation(fields: [divisionId], references: [id])
+  empresa         Empresa    @relation(fields: [empresaId], references: [id])
+  hera            Hera?      @relation(fields: [heraId], references: [id])
+  hospital        Hospital?  @relation(fields: [hospitalId], references: [id])
+  product         Product?   @relation(fields: [productId], references: [id])
+  proveedor       Proveedor? @relation(fields: [proveedorId], references: [id])
+
+  @@index([empresaId])
+  @@index([comercialId])
+  @@index([date])
+  @@index([facturado])
+  @@map("movimientos")
+}
+
+enum Role {
+  ADMIN
+  COMERCIAL
+}
