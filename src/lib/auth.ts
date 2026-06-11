@@ -39,6 +39,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           email: user.email,
           name: user.name,
           role: user.role,
+          tokenVersion: user.tokenVersion,
         }
       }
     })
@@ -48,7 +49,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (user) {
         token.id = user.id
         token.role = (user as unknown as { role: Role }).role
+        token.tokenVersion = (user as unknown as { tokenVersion: number }).tokenVersion
       }
+
+      // Verify tokenVersion for existing sessions — invalidate on version change
+      if (token.sub) {
+        const dbUser = await db.user.findUnique({
+          where: { id: token.sub },
+          select: { tokenVersion: true },
+        })
+        if (!dbUser || token.tokenVersion !== dbUser.tokenVersion) {
+          return null
+        }
+      }
+
       return token
     },
     async session({ session, token }) {

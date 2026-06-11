@@ -83,6 +83,11 @@ export default function LoginPage() {
               Regístrate
             </Link>
           </p>
+          <p className="text-center text-sm mt-4">
+            <Link href="/forgot-password" className="text-blue-600 hover:underline">
+              ¿Olvidaste tu contraseña?
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </div>

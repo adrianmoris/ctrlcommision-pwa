@@ -11,10 +11,11 @@ import { es } from "date-fns/locale"
 export default async function MovimientosPage({
   searchParams,
 }: {
-  searchParams: { page?: string; comercial?: string; desde?: string; hasta?: string }
+  searchParams: Promise<{ page?: string; comercial?: string; desde?: string; hasta?: string }>
 }) {
+  const params = await searchParams
   const session = await auth()
-  const page = parseInt(searchParams.page || "1")
+  const page = parseInt(params.page || "1")
   const perPage = 20
 
   const where: any = {}
@@ -25,11 +26,11 @@ export default async function MovimientosPage({
   }
 
   // Filtros adicionales
-  if (searchParams.desde) {
-    where.date = { ...where.date, gte: new Date(searchParams.desde) }
+  if (params.desde) {
+    where.date = { ...where.date, gte: new Date(params.desde) }
   }
-  if (searchParams.hasta) {
-    where.date = { ...where.date, lte: new Date(searchParams.hasta) }
+  if (params.hasta) {
+    where.date = { ...where.date, lte: new Date(params.hasta) }
   }
 
   const [movimientos, total] = await Promise.all([
@@ -70,14 +71,14 @@ export default async function MovimientosPage({
             <input
               type="date"
               name="desde"
-              defaultValue={searchParams.desde}
+              defaultValue={params.desde}
               className="border rounded px-3 py-2"
               placeholder="Desde"
             />
             <input
               type="date"
               name="hasta"
-              defaultValue={searchParams.hasta}
+              defaultValue={params.hasta}
               className="border rounded px-3 py-2"
               placeholder="Hasta"
             />

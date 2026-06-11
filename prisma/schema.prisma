@@ -8,16 +8,17 @@ datasource db {
 }
 
 model User {
-  id          String       @id @default(cuid())
-  email       String       @unique
-  password    String
-  name        String
-  phone       String?
-  role        Role         @default(COMERCIAL)
-  status      Boolean      @default(true)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  movimientos Movimiento[]
+  id           String       @id @default(cuid())
+  email        String       @unique
+  password     String
+  name         String
+  phone        String?
+  role         Role         @default(COMERCIAL)
+  status       Boolean      @default(true)
+  tokenVersion Int          @default(0)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  movimientos  Movimiento[]
 
   @@map("users")
 }
@@ -153,6 +154,17 @@ model Movimiento {
   @@index([date])
   @@index([facturado])
   @@map("movimientos")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expires   DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("password_reset_tokens")
 }
 
 enum Role {

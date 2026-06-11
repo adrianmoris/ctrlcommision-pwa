@@ -1,12 +1,7 @@
 import { auth } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { redirect } from "next/navigation"
-import { crearMaestro, editarMaestro, eliminarMaestro } from "@/actions/maestros"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { MaestoClient } from "./maestro-client"
+import { MaestroPageClient } from "./maestro-page-client"
 
 const tablasPermitidas = ['empresas', 'hospitales', 'cirujanos', 'proveedores', 'productos', 'divisiones', 'afacturar', 'hera']
 
@@ -32,14 +27,13 @@ const modelos: Record<string, any> = {
   hera: db.hera,
 }
 
-export default async function MaestroPage({ params }: { params: { tabla: string } }) {
+export default async function MaestroPage({ params }: { params: Promise<{ tabla: string }> }) {
+  const { tabla } = await params
   const session = await auth()
   
-  if (!session || session.user.role !== "ADMIN") {
+  if (!session || String(session.user.role) !== "ADMIN") {
     redirect("/dashboard")
   }
-
-  const tabla = params.tabla
   
   if (!tablasPermitidas.includes(tabla)) {
     redirect("/dashboard/maestros")
@@ -53,8 +47,7 @@ export default async function MaestroPage({ params }: { params: { tabla: string 
 
   const nombres = nombresTablas[tabla]
 
-  // Determinar campos adicionales según la tabla
-  const camposExtra = {
+  const camposExtra: Record<string, string[]> = {
     hospitales: ['direccion', 'telefono'],
     cirujanos: ['telefono'],
     proveedores: ['direccion', 'telefono'],
@@ -63,62 +56,11 @@ export default async function MaestroPage({ params }: { params: { tabla: string 
   }
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">{nombres.plural}</h1>
-        <Button onClick={() => document.getElementById('nuevo-form')?.classList.toggle('hidden')}>
-          Nuevo {nombres.singular}
-        </Button>
-      </div>
-
-      {/* Formulario nuevo */}
-      <Card id="nuevo-form" className="mb-6 hidden">
-        <CardHeader>
-          <CardTitle>Nuevo {nombres.singular}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form action={crearMaestro} className="space-y-4">
-            <input type="hidden" name="tabla" value={tabla} />
-            <div className="space-y-2">
-              <Label>Nombre *</Label>
-              <Input name="nombre" required placeholder={`Nombre del ${nombres.singular.toLowerCase()}`} />
-            </div>
-            {(tabla === 'hospitales' || tabla === 'proveedores') && (
-              <>
-                <div className="space-y-2">
-                  <Label>Dirección</Label>
-                  <Input name="direccion" placeholder="Dirección" />
-                </div>
-                <div className="space-y-2">
-                  <Label>Teléfono</Label>
-                  <Input name="telefono" placeholder="Teléfono" />
-                </div>
-              </>
-            )}
-            {(tabla === 'productos' || tabla === 'hera') && (
-              <div className="space-y-2">
-                <Label>Descripción</Label>
-                <Input name="descripcion" placeholder="Descripción" />
-              </div>
-            )}
-            {tabla === 'cirujanos' && (
-              <div className="space-y-2">
-                <Label>Teléfono</Label>
-                <Input name="telefono" placeholder="Teléfono" />
-              </div>
-            )}
-            <Button type="submit">Guardar</Button>
-          </form>
-        </CardContent>
-      </Card>
-
-      {/* Listado con edición y eliminación */}
-      <MaestoClient 
-        items={items} 
-        tabla={tabla} 
-        nombres={nombres} 
-        camposExtra={camposExtra[tabla as keyof typeof camposExtra] || []}
-      />
-    </div>
+    <MaestroPageClient 
+      items={items} 
+      tabla={tabla} 
+      nombres={nombres} 
+      camposExtra={camposExtra[tabla] || []}
+    />
   )
 }

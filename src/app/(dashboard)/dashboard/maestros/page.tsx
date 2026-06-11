@@ -9,7 +9,7 @@ import { Plus, Building2, Users, Package, Briefcase } from "lucide-react"
 export default async function MaestrosPage() {
   const session = await auth()
   
-  if (!session || session.user.role !== "ADMIN") {
+  if (!session || String(session.user.role) !== "ADMIN") {
     redirect("/dashboard")
   }
 
